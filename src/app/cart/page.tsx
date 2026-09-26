@@ -21,7 +21,7 @@ export default function CartPage() {
         </div>
         <h1 className="text-3xl font-bold tracking-tight text-neutral-900 mb-4">Your Cart is Empty</h1>
         <p className="text-neutral-500 mb-8 text-center max-w-md">
-          Looks like you haven't added anything to your cart yet. Discover our latest collections and find something you love.
+          Looks like you haven&apos;t added anything to your cart yet. Discover our latest collections and find something you love.
         </p>
         <Link 
           href="/shop" 

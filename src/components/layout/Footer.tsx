@@ -31,8 +31,8 @@ export default function Footer() {
             <h3 className="text-white font-semibold mb-4">Shop</h3>
             <ul className="space-y-3 text-sm">
               <li><Link href="/shop" className="hover:text-white transition-colors">All Products</Link></li>
-              <li><Link href="/category/mens-clothing" className="hover:text-white transition-colors">Men's Clothing</Link></li>
-              <li><Link href="/category/womens-clothing" className="hover:text-white transition-colors">Women's Clothing</Link></li>
+              <li><Link href="/category/mens-clothing" className="hover:text-white transition-colors">Men&apos;s Clothing</Link></li>
+              <li><Link href="/category/womens-clothing" className="hover:text-white transition-colors">Women&apos;s Clothing</Link></li>
               <li><Link href="/category/jeans" className="hover:text-white transition-colors">Jeans</Link></li>
               <li><Link href="/category/formal-wear" className="hover:text-white transition-colors">Functions & Formal Wear</Link></li>
             </ul>
