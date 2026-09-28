@@ -14,6 +14,7 @@ const navLinks = [
   { name: "Women", href: "/category/womens-clothing" },
   { name: "Jeans", href: "/category/jeans" },
   { name: "Formal Wear", href: "/category/formal-wear" },
+  { name: "Admin", href: "/admin" },
 ];
 
 export default function Navbar() {
@@ -50,10 +51,10 @@ export default function Navbar() {
             <Menu size={24} />
           </button>
 
-          {/* Logo */}
           <div className="flex-shrink-0 flex items-center">
-            <Link href="/" className="text-2xl font-bold tracking-tighter text-neutral-900">
-              Luxe<span className="font-light">Wear</span>
+            <Link href="/" className="flex items-center gap-2 text-2xl font-bold tracking-tighter text-neutral-900">
+              <img src="/logo.jpg" alt="SmartShopping Logo" className="h-10 w-auto rounded-full" onError={(e) => e.currentTarget.style.display = 'none'} />
+              <span>Smart<span className="font-light">Shopping</span></span>
             </Link>
           </div>
 
@@ -111,8 +112,9 @@ export default function Navbar() {
               className="fixed inset-y-0 left-0 w-[80%] max-w-sm bg-white z-50 shadow-xl flex flex-col md:hidden"
             >
               <div className="flex items-center justify-between p-6 border-b border-neutral-100">
-                <Link href="/" className="text-xl font-bold tracking-tighter" onClick={() => setIsMobileMenuOpen(false)}>
-                  Luxe<span className="font-light">Wear</span>
+                <Link href="/" className="flex items-center gap-2 text-xl font-bold tracking-tighter" onClick={() => setIsMobileMenuOpen(false)}>
+                  <img src="/logo.jpg" alt="SmartShopping Logo" className="h-8 w-auto rounded-full" onError={(e) => e.currentTarget.style.display = 'none'} />
+                  <span>Smart<span className="font-light">Shopping</span></span>
                 </Link>
                 <button
                   className="p-2 text-neutral-500 hover:text-neutral-900"

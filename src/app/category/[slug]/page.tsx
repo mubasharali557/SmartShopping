@@ -1,6 +1,9 @@
+"use client";
+
 import { notFound } from "next/navigation";
 import ProductCard from "@/components/ui/ProductCard";
-import { getProductsByCategory } from "@/lib/data";
+import { useProductStore } from "@/store/productStore";
+import { useEffect } from "react";
 
 interface CategoryPageProps {
   params: {
@@ -23,7 +26,17 @@ export default function CategoryPage({ params }: CategoryPageProps) {
     notFound();
   }
 
-  const categoryProducts = getProductsByCategory(categoryName);
+  const { products, fetchProducts } = useProductStore();
+
+  useEffect(() => {
+    if (products.length === 0) {
+      fetchProducts();
+    }
+  }, [products.length, fetchProducts]);
+
+  if (products.length === 0) return <div>Loading...</div>;
+
+  const categoryProducts = products.filter(p => p.category === categoryName);
 
   return (
     <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16">

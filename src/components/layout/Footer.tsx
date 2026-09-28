@@ -10,8 +10,9 @@ export default function Footer() {
         <div className="grid grid-cols-1 md:grid-cols-4 gap-12">
           
           <div className="space-y-4">
-            <Link href="/" className="text-2xl font-bold tracking-tighter text-white block">
-              Luxe<span className="font-light">Wear</span>
+            <Link href="/" className="flex items-center gap-2 text-2xl font-bold tracking-tighter text-white block mb-2">
+              <img src="/logo.jpg" alt="SmartShopping Logo" className="h-10 w-auto rounded-full" onError={(e) => e.currentTarget.style.display = 'none'} />
+              <span>Smart<span className="font-light">Shopping</span></span>
             </Link>
             <p className="text-sm text-neutral-400 max-w-xs">
               Elevating everyday style with premium quality materials and timeless designs. Modern fashion for the modern individual.
@@ -71,7 +72,7 @@ export default function Footer() {
         </div>
         
         <div className="border-t border-neutral-800 mt-16 pt-8 flex flex-col md:flex-row justify-between items-center text-xs text-neutral-500">
-          <p>&copy; {new Date().getFullYear()} LuxeWear. All rights reserved.</p>
+          <p>&copy; {new Date().getFullYear()} SmartShopping. All rights reserved.</p>
           <div className="flex space-x-4 mt-4 md:mt-0">
             <a href="#" className="hover:text-white transition-colors">Privacy Policy</a>
             <a href="#" className="hover:text-white transition-colors">Terms of Service</a>

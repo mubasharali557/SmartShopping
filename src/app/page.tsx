@@ -1,11 +1,17 @@
 "use client";
-
 import Link from "next/link";
 import ProductCard from "@/components/ui/ProductCard";
-import { products } from "@/lib/data";
+import { useProductStore } from "@/store/productStore";
+import { useEffect } from "react";
 import { motion } from "framer-motion";
 
 export default function Home() {
+  const { products, fetchProducts } = useProductStore();
+
+  useEffect(() => {
+    fetchProducts();
+  }, [fetchProducts]);
+
   const featuredProducts = products.filter(p => p.featured).slice(0, 4);
 
   return (

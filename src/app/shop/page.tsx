@@ -2,14 +2,20 @@
 
 import { Suspense } from "react";
 import ProductCard from "@/components/ui/ProductCard";
-import { products } from "@/lib/data";
+import { useProductStore } from "@/store/productStore";
+import { useEffect } from "react";
 import { motion } from "framer-motion";
 import { useRouter, useSearchParams } from "next/navigation";
 
 function ShopContent() {
   const router = useRouter();
   const searchParams = useSearchParams();
-  
+  const { products, fetchProducts } = useProductStore();
+
+  useEffect(() => {
+    fetchProducts();
+  }, [fetchProducts]);
+
   const filter = searchParams.get("filter") || "all";
   const sort = searchParams.get("sort") || "featured";
 

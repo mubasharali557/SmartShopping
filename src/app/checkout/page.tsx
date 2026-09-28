@@ -41,7 +41,7 @@ export default function CheckoutPage() {
         </motion.div>
         <h1 className="text-4xl font-bold tracking-tight text-neutral-900 mb-4 text-center">Order Confirmed!</h1>
         <p className="text-lg text-neutral-500 mb-8 text-center max-w-md">
-          Thank you for shopping with LuxeWear. Your order #LW-{Math.floor(Math.random() * 100000)} has been successfully placed.
+          Thank you for shopping with SmartShopping. Your order #LW-{Math.floor(Math.random() * 100000)} has been successfully placed.
         </p>
         <Link 
           href="/shop" 

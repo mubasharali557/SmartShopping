@@ -7,7 +7,7 @@ import Footer from "@/components/layout/Footer";
 const inter = Inter({ subsets: ["latin"] });
 
 export const metadata: Metadata = {
-  title: "LuxeWear - Premium Fashion & Clothing",
+  title: "SmartShopping - Premium Fashion & Clothing",
   description: "Elevating everyday style with premium quality materials and timeless designs.",
 };
 

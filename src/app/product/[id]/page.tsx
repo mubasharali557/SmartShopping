@@ -1,7 +1,10 @@
+"use client";
+
 import { notFound } from "next/navigation";
 import Link from "next/link";
 import { ChevronRight } from "lucide-react";
-import { getProductById, products } from "@/lib/data";
+import { useProductStore } from "@/store/productStore";
+import { useEffect } from "react";
 import AddToCart from "@/components/ui/AddToCart";
 import ProductCard from "@/components/ui/ProductCard";
 
@@ -12,7 +15,17 @@ interface ProductPageProps {
 }
 
 export default function ProductPage({ params }: ProductPageProps) {
-  const product = getProductById(params.id);
+  const { products, fetchProducts } = useProductStore();
+
+  useEffect(() => {
+    if (products.length === 0) {
+      fetchProducts();
+    }
+  }, [products.length, fetchProducts]);
+
+  if (products.length === 0) return <div>Loading...</div>;
+
+  const product = products.find(p => p.id === params.id);
 
   if (!product) {
     notFound();
