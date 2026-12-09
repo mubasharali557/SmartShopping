@@ -70,7 +70,11 @@ export async function listProducts(query: ProductQuery = {}): Promise<Product[]>
   if (query.featured) where.featured = true;
   if (query.onSale) where.salePriceCents = { not: null };
   const q = query.q?.trim();
-  if (q) where.OR = [{ name: { contains: q } }, { description: { contains: q } }, { category: { name: { contains: q } } }];
+  if (q) where.OR = [
+    { name: { contains: q, mode: "insensitive" } },
+    { description: { contains: q, mode: "insensitive" } },
+    { category: { name: { contains: q, mode: "insensitive" } } },
+  ];
 
   const orderBy: Prisma.ProductOrderByWithRelationInput[] =
     query.sort === "newest"

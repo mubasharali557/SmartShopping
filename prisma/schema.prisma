@@ -1,13 +1,12 @@
-// SmartShopping database schema.
-// Local/dev uses SQLite (a single file). To use PostgreSQL in production,
-// change `provider` to "postgresql" and point DATABASE_URL at your server.
+// SmartShopping database schema (PostgreSQL).
+// DATABASE_URL points at the database; on Vercel use a hosted Postgres such as Neon.
 
 generator client {
   provider = "prisma-client-js"
 }
 
 datasource db {
-  provider = "sqlite"
+  provider = "postgresql"
   url      = env("DATABASE_URL")
 }
 
@@ -47,7 +46,7 @@ model Product {
   salePriceCents Int?
   categoryId     String
   category       Category       @relation(fields: [categoryId], references: [id], onDelete: Restrict)
-  // JSON-encoded string arrays (SQLite has no native array type).
+  // JSON-encoded string arrays.
   images         String         @default("[]")
   sizes          String         @default("[]")
   colors         String         @default("[]")
@@ -139,4 +138,14 @@ model Setting {
   key       String   @id
   value     String
   updatedAt DateTime @updatedAt
+}
+
+// Uploaded images (already resized/re-encoded to WebP). Kept in the database so they
+// survive redeploys on hosts with no persistent disk, such as Vercel.
+model Media {
+  name      String   @id
+  mimeType  String   @default("image/webp")
+  size      Int
+  data      Bytes
+  createdAt DateTime @default(now())
 }

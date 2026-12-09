@@ -1,13 +1,10 @@
 import "server-only";
-import { promises as fs } from "fs";
-import path from "path";
 import crypto from "crypto";
 import sharp from "sharp";
 import { prisma } from "./db";
 import { ApiError } from "./auth";
 
-/** Uploaded images live outside /public so they are served correctly after `next build`. */
-export const UPLOAD_DIR = path.resolve(process.env.UPLOAD_DIR || path.join(process.cwd(), "storage", "uploads"));
+/** Uploaded images are stored in the database (Media table) and served from /media/<name>. */
 export const MEDIA_PREFIX = "/media/";
 export const MAX_UPLOAD_BYTES = 8 * 1024 * 1024;
 const MAX_DIMENSION = 1600;
@@ -29,23 +26,21 @@ export async function saveImage(file: File): Promise<string> {
     throw new ApiError(400, "That file is not a supported image (use JPG, PNG, WebP, GIF or AVIF).");
   }
 
-  await fs.mkdir(UPLOAD_DIR, { recursive: true });
   const name = `${Date.now().toString(36)}-${crypto.randomBytes(8).toString("hex")}.webp`;
-  await fs.writeFile(path.join(UPLOAD_DIR, name), output);
+  await prisma.media.create({ data: { name, mimeType: "image/webp", size: output.length, data: new Uint8Array(output) } });
   return `${MEDIA_PREFIX}${name}`;
 }
 
-/** Maps a /media/ URL to a file inside UPLOAD_DIR, or null if it is not one of ours. */
-export function mediaPath(url: string): string | null {
+/** Returns the stored file name for one of our /media/ URLs, or null if it is not one. */
+export function mediaName(url: string): string | null {
   if (!url.startsWith(MEDIA_PREFIX)) return null;
   const name = url.slice(MEDIA_PREFIX.length);
-  if (!/^[a-z0-9-]+\.webp$/i.test(name)) return null;
-  return path.join(UPLOAD_DIR, name);
+  return /^[a-z0-9-]+\.webp$/i.test(name) ? name : null;
 }
 
-/** Deletes uploaded files that no product, category or site setting still references. */
+/** Deletes uploaded images that no product, category or site setting still references. */
 export async function deleteUnusedImages(urls: string[]) {
-  const candidates = Array.from(new Set(urls.filter((u) => mediaPath(u))));
+  const candidates = Array.from(new Set(urls.filter((u) => mediaName(u))));
   if (candidates.length === 0) return;
 
   const [products, categories, settings, orderItems] = await Promise.all([
@@ -62,9 +57,6 @@ export async function deleteUnusedImages(urls: string[]) {
     ...orderItems.map((o) => o.image),
   ].join("\n");
 
-  await Promise.all(
-    candidates
-      .filter((url) => !haystack.includes(url))
-      .map((url) => fs.unlink(mediaPath(url)!).catch(() => undefined)),
-  );
+  const unused = candidates.filter((url) => !haystack.includes(url)).map((url) => mediaName(url)!);
+  if (unused.length > 0) await prisma.media.deleteMany({ where: { name: { in: unused } } });
 }
