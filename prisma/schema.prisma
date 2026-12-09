@@ -1,0 +1,142 @@
+// SmartShopping database schema.
+// Local/dev uses SQLite (a single file). To use PostgreSQL in production,
+// change `provider` to "postgresql" and point DATABASE_URL at your server.
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model Admin {
+  id                String    @id @default(cuid())
+  username          String    @unique
+  displayName       String
+  passwordHash      String
+  // Bumped on password change so every older session cookie stops working.
+  sessionVersion    Int       @default(1)
+  passwordChangedAt DateTime?
+  lastLoginAt       DateTime?
+  createdAt         DateTime  @default(now())
+  updatedAt         DateTime  @updatedAt
+}
+
+model Category {
+  id          String    @id @default(cuid())
+  name        String
+  slug        String    @unique
+  description String    @default("")
+  image       String    @default("")
+  sortOrder   Int       @default(0)
+  showInNav   Boolean   @default(true)
+  showOnHome  Boolean   @default(true)
+  products    Product[]
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+}
+
+model Product {
+  id             String         @id @default(cuid())
+  name           String
+  slug           String         @unique
+  description    String         @default("")
+  priceCents     Int
+  salePriceCents Int?
+  categoryId     String
+  category       Category       @relation(fields: [categoryId], references: [id], onDelete: Restrict)
+  // JSON-encoded string arrays (SQLite has no native array type).
+  images         String         @default("[]")
+  sizes          String         @default("[]")
+  colors         String         @default("[]")
+  // in_stock | out_of_stock | preorder
+  availability   String         @default("in_stock")
+  published      Boolean        @default(true)
+  featured       Boolean        @default(false)
+  orderItems     OrderItem[]
+  createdAt      DateTime       @default(now())
+  updatedAt      DateTime       @updatedAt
+
+  @@index([categoryId])
+  @@index([published, createdAt])
+}
+
+model Order {
+  id            String      @id @default(cuid())
+  orderNumber   String      @unique
+  // pending | processing | shipped | delivered | cancelled
+  status        String      @default("pending")
+  customerName  String
+  email         String
+  phone         String
+  address       String
+  city          String
+  postalCode    String
+  notes         String      @default("")
+  paymentMethod String      @default("cod")
+  subtotalCents Int
+  shippingCents Int
+  taxCents      Int
+  totalCents    Int
+  items         OrderItem[]
+  events        OrderEvent[]
+  // Set when an admin first opens the order; null = "new order" alert in the admin panel.
+  seenAt        DateTime?
+  // WhatsApp alert to the store owner: pending | sending | sent | failed | not_configured
+  whatsappStatus    String    @default("pending")
+  whatsappAttempts  Int       @default(0)
+  whatsappError     String    @default("")
+  whatsappMessageId String    @default("")
+  whatsappSentAt    DateTime?
+  createdAt     DateTime    @default(now())
+  updatedAt     DateTime    @updatedAt
+
+  @@index([status, createdAt])
+  @@index([seenAt])
+  @@index([whatsappStatus])
+}
+
+// Order history: creation, status changes, WhatsApp delivery attempts.
+model OrderEvent {
+  id        String   @id @default(cuid())
+  orderId   String
+  order     Order    @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  type      String   // created | status | whatsapp_sent | whatsapp_failed | whatsapp_skipped
+  message   String
+  createdAt DateTime @default(now())
+
+  @@index([orderId, createdAt])
+}
+
+model OrderItem {
+  id             String   @id @default(cuid())
+  orderId        String
+  order          Order    @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  productId      String?
+  product        Product? @relation(fields: [productId], references: [id], onDelete: SetNull)
+  // Snapshot of the product at purchase time, so history survives edits/deletes.
+  name           String
+  image          String   @default("")
+  unitPriceCents Int
+  quantity       Int
+  size           String   @default("")
+  color          String   @default("")
+
+  @@index([orderId])
+  @@index([productId])
+}
+
+model Subscriber {
+  id        String   @id @default(cuid())
+  email     String   @unique
+  createdAt DateTime @default(now())
+}
+
+// Key/value store for editable site content (hero, footer, policies, ...).
+model Setting {
+  key       String   @id
+  value     String
+  updatedAt DateTime @updatedAt
+}

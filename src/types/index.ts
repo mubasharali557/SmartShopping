@@ -1,20 +1,59 @@
-export type Category = "Men's Clothing" | "Women's Clothing" | "Jeans" | "Functions & Formal Wear" | "Accessories";
+export type Availability = "in_stock" | "out_of_stock" | "preorder";
 
-export interface Product {
+export interface CategoryRef {
   id: string;
   name: string;
+  slug: string;
+}
+
+export interface Category extends CategoryRef {
   description: string;
-  price: number;
-  category: Category;
+  image: string;
+  sortOrder: number;
+  showInNav: boolean;
+  showOnHome: boolean;
+  productCount?: number;
+}
+
+/** Product as sent to the browser. Money is always integer cents. */
+export interface Product {
+  id: string;
+  slug: string;
+  name: string;
+  description: string;
+  priceCents: number;
+  salePriceCents: number | null;
+  category: CategoryRef;
   images: string[];
   sizes: string[];
   colors: string[];
-  inStock: boolean;
-  featured?: boolean;
+  availability: Availability;
+  published: boolean;
+  featured: boolean;
+  createdAt: string;
 }
 
-export interface CartItem extends Product {
+export interface CartItem {
+  productId: string;
+  slug: string;
+  name: string;
+  image: string;
+  unitPriceCents: number;
   quantity: number;
-  selectedSize: string;
-  selectedColor: string;
+  size: string;
+  color: string;
+}
+
+export interface QuoteLine extends CartItem {
+  available: boolean;
+  lineTotalCents: number;
+  problem?: string;
+}
+
+export interface Quote {
+  lines: QuoteLine[];
+  subtotalCents: number;
+  shippingCents: number;
+  taxCents: number;
+  totalCents: number;
 }

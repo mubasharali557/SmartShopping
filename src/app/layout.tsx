@@ -1,30 +1,29 @@
-import type { Metadata } from "next";
-import { Inter } from "next/font/google";
+import type { Metadata, Viewport } from "next";
+import { Inter, Playfair_Display } from "next/font/google";
+import { getSiteContent } from "@/lib/catalog";
 import "./globals.css";
-import Navbar from "@/components/layout/Navbar";
-import Footer from "@/components/layout/Footer";
 
-const inter = Inter({ subsets: ["latin"] });
+const sans = Inter({ subsets: ["latin"], variable: "--font-sans", display: "swap" });
+const display = Playfair_Display({ subsets: ["latin"], variable: "--font-display", display: "swap" });
 
-export const metadata: Metadata = {
-  title: "SmartShopping - Premium Fashion & Clothing",
-  description: "Elevating everyday style with premium quality materials and timeless designs.",
-};
+// Every page reads live data from the database, so admin changes show up immediately.
+export const dynamic = "force-dynamic";
 
-export default function RootLayout({
-  children,
-}: Readonly<{
-  children: React.ReactNode;
-}>) {
+export async function generateMetadata(): Promise<Metadata> {
+  const content = await getSiteContent();
+  return {
+    title: { default: `${content.storeName} | Premium Fashion & Clothing`, template: `%s | ${content.storeName}` },
+    description: content.tagline,
+    icons: { icon: "/favicon.ico" },
+  };
+}
+
+export const viewport: Viewport = { themeColor: "#faf8f5", width: "device-width", initialScale: 1 };
+
+export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en">
-      <body className={`${inter.className} antialiased text-neutral-900 bg-neutral-50 min-h-screen flex flex-col`}>
-        <Navbar />
-        <main className="flex-grow pt-[88px]">
-          {children}
-        </main>
-        <Footer />
-      </body>
+    <html lang="en" className={`${sans.variable} ${display.variable}`}>
+      <body className="min-h-screen">{children}</body>
     </html>
   );
 }

@@ -1,25 +1,22 @@
-import { NextResponse } from 'next/server';
-import type { NextRequest } from 'next/server';
+import { NextResponse } from "next/server";
+import type { NextRequest } from "next/server";
+import { SESSION_COOKIE, verifySession } from "@/lib/session";
 
-export function middleware(request: NextRequest) {
-  const token = request.cookies.get('admin-token');
-  
-  const isAuthPage = request.nextUrl.pathname === '/admin-login';
-  const isAdminPath = request.nextUrl.pathname.startsWith('/admin') && !isAuthPage;
+// First line of defence: a valid signed session cookie is required for /admin and /api/admin.
+// Every admin page and API handler additionally re-checks the session against the database.
+export async function middleware(request: NextRequest) {
+  const { pathname, search } = request.nextUrl;
+  const session = await verifySession(request.cookies.get(SESSION_COOKIE)?.value);
+  if (session) return NextResponse.next();
 
-  // Protect admin routes
-  if (isAdminPath) {
-    if (!token || token.value !== 'authenticated') {
-      return NextResponse.redirect(new URL('/admin-login', request.url));
-    }
+  if (pathname.startsWith("/api/admin")) {
+    return NextResponse.json({ error: "Not authenticated" }, { status: 401 });
   }
-
-  // Redirect to dashboard if already logged in
-  if (isAuthPage && token?.value === 'authenticated') {
-    return NextResponse.redirect(new URL('/admin', request.url));
-  }
+  const url = new URL("/admin-login", request.url);
+  url.searchParams.set("next", pathname + search);
+  return NextResponse.redirect(url);
 }
 
 export const config = {
-  matcher: ['/admin/:path*', '/admin-login'],
+  matcher: ["/admin", "/admin/:path*", "/api/admin/:path*"],
 };
