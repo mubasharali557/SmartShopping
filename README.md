@@ -1,6 +1,6 @@
 # SmartShopping
 
-A full online clothing store: a storefront, an admin panel and a database-backed backend, built with Next.js 14 (App Router), Prisma, SQLite and Tailwind CSS.
+A full online clothing store: a storefront, an admin panel and a database-backed backend, built with Next.js 14 (App Router), Prisma, PostgreSQL and Tailwind CSS.
 
 Every storefront page reads directly from the database on each request, so anything you change in the admin panel (products, prices, images, categories, home page text) appears on the site as soon as you save.
 
@@ -103,11 +103,13 @@ Set your number in **Admin → WhatsApp alerts**. Then add the provider's creden
 
 ## Local setup
 
-Requirements: Node.js 18.18 or newer (developed on Node 24).
+Requirements: Node.js 20.12 or newer (developed on Node 24) and a PostgreSQL database.
+A free [Neon](https://neon.tech) database works well; you can use the same one as production
+or a separate Neon branch for development.
 
 ```bash
 npm install
-cp .env.example .env          # then set SESSION_SECRET (see the comment in the file)
+cp .env.example .env          # then set DATABASE_URL and SESSION_SECRET (see the comments in the file)
 npx prisma migrate deploy     # creates the database tables
 npm run db:seed               # adds categories, starter products and the admin account
 npm run dev                   # http://localhost:3000
@@ -133,44 +135,44 @@ npm run dev                   # http://localhost:3000
 
 ## Deployment
 
-The app needs persistent storage for two things: the database and uploaded images (`UPLOAD_DIR`). Choose one of the two options below.
+The database (PostgreSQL) holds everything, including uploaded images, so the app needs no
+persistent disk and runs on serverless hosts.
 
-### Option A: a VPS or Node host with a disk (simplest)
+### Vercel (recommended)
 
-This covers a VPS (DigitalOcean, Hetzner, Lightsail, etc.), Railway with a volume, or Render with a persistent disk.
+1. Import the GitHub repository into Vercel (framework: Next.js, build command `npm run build`).
+2. **Database:** in the Vercel project open **Storage > Create Database > Neon (Postgres)** and connect it
+   to the project. This adds `DATABASE_URL` (and `DATABASE_URL_UNPOOLED`) automatically.
+3. **Settings > Environment Variables:** add `SESSION_SECRET` (generate one with the command in `.env.example`),
+   plus any WhatsApp variables you use.
+4. Redeploy. Every build runs `scripts/migrate.mjs`, which checks the settings above and applies database
+   migrations, so the tables are always up to date. If a required setting is missing the build stops with a
+   clear message instead of deploying a broken site.
+5. Fill the empty database once from your computer: set `DATABASE_URL` in `.env` to the same Neon URL and
+   run `npm run db:seed` (prints the admin password), or sign in with your existing admin if you copied data.
+
+### VPS or any Node host
 
 ```bash
 git clone <your repo> && cd websit
 npm ci
-cp .env.example .env
-# Edit .env:
-#   DATABASE_URL="file:/var/data/smartshopping.db"   (a path on the persistent disk)
-#   UPLOAD_DIR="/var/data/uploads"
-#   SESSION_SECRET=<a long random string>
-npm run setup            # apply migrations + seed (prints the admin password once)
-npm run build
+cp .env.example .env     # set DATABASE_URL (PostgreSQL) and SESSION_SECRET
+npm run build            # also applies migrations
+npm run db:seed          # first time only (prints the admin password once)
 npm start                # listens on port 3000; use PORT=8080 npm start to change it
 ```
 
 - Keep the process running with `pm2 start npm --name smartshopping -- start` or a systemd service.
 - Put Nginx or Caddy in front for HTTPS. Admin cookies are marked `Secure` in production, so the site must be served over HTTPS.
-- **Backups:** copy the `.db` file and the uploads folder regularly.
-
-### Option B: serverless hosting (Vercel and similar)
-
-Serverless hosts have no persistent local disk, so you need two changes:
-1. **Database:** in `prisma/schema.prisma`, set `provider = "postgresql"`. Point `DATABASE_URL` at a hosted PostgreSQL database (Neon, Supabase, Vercel Postgres, etc.). Delete `prisma/migrations`, then run `npx prisma migrate dev --name init` once to create PostgreSQL migrations.
-2. **Images:** swap `saveImage`, `deleteUnusedImages` and the `/media` route in `src/lib/storage.ts` for an object store such as Vercel Blob, S3 or Cloudflare R2. Nothing else references the storage code.
-
-Build command: `npm run build`. Run `npx prisma migrate deploy && npm run db:seed` once against the production database.
+- **Backups:** use your database provider's backups (Neon keeps point-in-time history) or `pg_dump`.
 
 ### Environment variables
 
 | Variable | Required | Purpose |
 |---|---|---|
-| `DATABASE_URL` | yes | Database connection (SQLite file or PostgreSQL URL) |
+| `DATABASE_URL` | yes | PostgreSQL connection string (`postgresql://...`) |
+| `DATABASE_URL_UNPOOLED` | no | Direct (non-pooled) connection used for migrations; set automatically by Vercel's Neon integration |
 | `SESSION_SECRET` | yes | At least 32 random characters; signs admin sessions. Changing it signs everyone out. |
-| `UPLOAD_DIR` | no | Folder for uploaded images (default `./storage/uploads`) |
 | `ADMIN_USERNAME` / `ADMIN_DISPLAY_NAME` / `ADMIN_PASSWORD` | no | Used only by the seed to create the first admin |
 | `WHATSAPP_ACCESS_TOKEN` / `WHATSAPP_PHONE_NUMBER_ID` / `WHATSAPP_TEMPLATE_NAME` / `WHATSAPP_TEMPLATE_LANG` | for Meta | Meta WhatsApp Cloud API credentials and approved template |
 | `TWILIO_ACCOUNT_SID` / `TWILIO_AUTH_TOKEN` / `TWILIO_WHATSAPP_FROM` | for Twilio | Twilio WhatsApp credentials and sender |
